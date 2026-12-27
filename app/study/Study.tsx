@@ -1,13 +1,15 @@
 "use client";
 
 import { ArrowRightIcon, CheckIcon } from "@phosphor-icons/react";
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Sketchpad } from "@/components/Sketchpad";
 import { encode, type Grid } from "@/lib/grid";
 import { PETS_PER_VISIT, pickPhotos, STUDY_PHOTOS, type StudyEntry, type StudyPhoto } from "@/lib/study";
 import styles from "./study.module.css";
 
 type Stage = "intro" | "draw" | "done";
+
+const wake = () => void fetch("/api/study").catch(() => undefined);
 
 const send = (entry: StudyEntry) =>
   fetch("/api/study", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(entry) }).then(
@@ -26,6 +28,8 @@ export function Study() {
   const seen = useRef<string[]>([]);
   const grid = useRef<Grid | null>(null);
   const startedAt = useRef(0);
+
+  useEffect(wake, []);
 
   const onChange = useCallback((next: Grid, empty: boolean) => {
     grid.current = next;
