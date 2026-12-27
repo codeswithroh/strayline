@@ -26,6 +26,7 @@
 }
 
 .kinds {
+  flex: none;
   display: flex;
   margin-left: auto;
   border: 2px solid var(--chalk);

@@ -6,7 +6,7 @@ import type { Grid } from "./grid";
 import { type Model, read, readModel, type Reading, shrink } from "./model";
 
 type Ready = { model: Model; animals: Animal[] };
-export const GALLERY_URL = "/dev/gallery.json";
+export const GALLERY_URL = "/gallery.json";
 
 export type Sighting = { reading: Reading; matches: Match[] };
 

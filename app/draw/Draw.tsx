@@ -62,7 +62,7 @@ export function Draw() {
       <main className={styles.room} hidden={Boolean(chosen)}>
         <section className={styles.wall}>
           <div className={styles.head}>
-            <h1 aria-live="polite">{!sighting ? "Draw your pet" : species ? `A ${species}, then` : guess(sighting.reading.dog)}</h1>
+            <h1 aria-live="polite">{!sighting ? "Draw your pet" : species ? `A ${species}` : guess(sighting.reading.dog)}</h1>
             <div className={styles.kinds} role="group" aria-label="Correct the guess" data-shown={Boolean(sighting)}>
               {KINDS.map((kind) => (
                 <button key={kind} type="button" aria-pressed={species === kind} title={`Only show ${kind}s`} onClick={() => setSpecies(species === kind ? undefined : kind)}>
