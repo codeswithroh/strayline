@@ -8,6 +8,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Face } from "@/components/Face";
 import { calm } from "@/lib/motion";
+import { useAtMost } from "@/lib/useAtMost";
 import { useMatcher } from "@/lib/useMatcher";
 import { Clothesline } from "./Clothesline";
 import { Dock } from "./Dock";
@@ -21,8 +22,11 @@ import { Thread } from "./Thread";
 
 gsap.registerPlugin(useGSAP, ScrollTrigger);
 
+const LONGEST_INTRO = 1200;
+
 export function Landing() {
   const hero = useMatcher();
+  const opening = useAtMost(hero.status !== "loading", LONGEST_INTRO);
   const [entered, setEntered] = useState(false);
 
   useEffect(() => {
@@ -40,7 +44,7 @@ export function Landing() {
 
   return (
     <div className={styles.page}>
-      <Intro ready={hero.status !== "loading"} onOpen={() => setEntered(true)} />
+      <Intro ready={opening} onOpen={() => setEntered(true)} />
       <header className={styles.nav}>
         <Link href="/" className={styles.logo} aria-label="Strayline home">
           <Face />
