@@ -1,0 +1,20 @@
+name: drawings
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 */6 * * *"
+permissions:
+  contents: write
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: drawings
+      - run: curl -fsS --retry 3 https://strayline.vercel.app/api/study -o drawings.json && jq -e 'type == "array"' drawings.json > /dev/null
+      - run: |
+          git add drawings.json
+          git diff --cached --quiet && exit 0
+          git -c user.name=github-actions -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -m "Collect drawings"
+          git push

@@ -1,0 +1,154 @@
+.card {
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  gap: 22px;
+  min-height: 100dvh;
+  max-width: 620px;
+  margin: 0 auto;
+  padding: 32px 24px;
+}
+
+.card h1 {
+  font-size: clamp(46px, 12vw, 84px);
+}
+
+.lead {
+  font-size: 20px;
+  max-width: 34ch;
+}
+
+.fine {
+  font-size: 14px;
+  max-width: 52ch;
+  opacity: 0.75;
+}
+
+.go {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 56px;
+  padding: 0 28px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--ink);
+  color: var(--chalk);
+  font-size: 18px;
+  font-weight: 650;
+  transition: transform 0.15s, background 0.15s, opacity 0.15s;
+}
+
+.go:hover:not(:disabled) {
+  background: #24504a;
+}
+
+.go:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.go:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.table {
+  display: grid;
+  gap: 16px;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 14px 16px 28px;
+}
+
+.subject {
+  display: grid;
+  gap: 10px;
+}
+
+.subject header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.subject h1 {
+  font-size: clamp(28px, 5vw, 56px);
+}
+
+.steps {
+  display: flex;
+  gap: 8px;
+  padding: 0;
+  list-style: none;
+}
+
+.steps li {
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+}
+
+.steps [data-state="done"] {
+  background: var(--ink);
+}
+
+.steps [data-state="now"] {
+  background: var(--marker);
+  border-color: var(--marker);
+}
+
+.subject figure {
+  display: grid;
+  gap: 6px;
+}
+
+.subject img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 27dvh;
+  object-fit: contain;
+  object-position: left;
+  border-radius: 12px;
+}
+
+.subject figcaption {
+  font-size: 12px;
+  opacity: 0.7;
+}
+
+.easel {
+  display: grid;
+  gap: 14px;
+}
+
+.easel .go {
+  width: 100%;
+}
+
+.alert {
+  color: #b3260b;
+  font-weight: 600;
+}
+
+@media (min-width: 860px) {
+  .table {
+    grid-template-columns: 1fr minmax(0, 540px);
+    gap: 48px;
+    align-items: center;
+    min-height: 100dvh;
+    padding: 24px 32px;
+  }
+
+  .subject img {
+    max-height: 68dvh;
+  }
+
+  .easel {
+    max-width: calc(100dvh - 230px);
+    width: 100%;
+    justify-self: end;
+  }
+}
