@@ -25,6 +25,10 @@ def strokes(species, held_out):
     return lines[cut:] if held_out else lines[:cut]
 
 
+def pick(rng, lines, count):
+    return [lines[place] for place in rng.choice(len(lines), count)]
+
+
 def draw_pet(data, job):
     seed, name, species, outlines = job
     rng = np.random.default_rng(seed)
@@ -41,7 +45,7 @@ def draw_pet(data, job):
 def main(data, held_out):
     outlines = {species: strokes(species, held_out) for species in ("cat", "dog")}
     rng = np.random.default_rng(int(held_out))
-    jobs = [(seed, pet.ImageID, pet.species, list(rng.choice(outlines[pet.species], PER_PHOTO[held_out])))
+    jobs = [(seed, pet.ImageID, pet.species, pick(rng, outlines[pet.species], PER_PHOTO[held_out]))
             for seed, pet in enumerate(split_pets(data, held_out).itertuples())]
     with Pool() as pool:
         drawn = [result for result in pool.imap(partial(draw_pet, data), jobs, 32) if result]
