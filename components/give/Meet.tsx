@@ -8,7 +8,7 @@ import { Jar } from "@/components/Jar";
 import { PhotoCard } from "@/components/PhotoCard";
 import { drawGrid } from "@/lib/canvas";
 import { sharedColours } from "@/lib/gallery";
-import { amounts, exampleGoal } from "@/lib/goals";
+import { amounts, goalFor, PRICES } from "@/lib/goals";
 import { type Grid, SIZE } from "@/lib/grid";
 import { calm } from "@/lib/motion";
 import { CRAYONS } from "@/lib/palette";
@@ -29,7 +29,7 @@ export function Meet({ reading, matches, grid, onBack }: Props) {
   const [paying, setPaying] = useState(false);
   const [given, setGiven] = useState(0);
   const { animal } = matches[place];
-  const goal = exampleGoal(animal);
+  const goal = goalFor(animal);
   const options = amounts(goal);
   const picked = amount ?? options[Math.min(1, options.length - 1)];
   const met = goal.raised + given >= goal.target;
@@ -78,7 +78,7 @@ export function Meet({ reading, matches, grid, onBack }: Props) {
           <ShareCard drawing={drawing} species={animal.species} need={goal.need} met={met} onAgain={onBack} />
         ) : (
           <>
-            <h1 data-late>Your drawing found this {animal.species}.</h1>
+            <h1 data-late>Your drawing found {animal.name ?? `this ${animal.species}`}.</h1>
             {colours.length > 0 && (
               <ul data-late className={styles.shared} aria-label="Colours you share">
                 {colours.map((id) => (
@@ -86,6 +86,7 @@ export function Meet({ reading, matches, grid, onBack }: Props) {
                 ))}
               </ul>
             )}
+            {animal.waited && <p data-late className={styles.wait}>Listed for over 100 days, and still no home.</p>}
             <div data-late className={styles.amounts} role="group" aria-label="Amount to give">
               {options.map((option) => (
                 <button key={option} type="button" aria-pressed={option === picked} onClick={() => setAmount(option)}>
@@ -104,7 +105,8 @@ export function Meet({ reading, matches, grid, onBack }: Props) {
         )}
       </section>
       <section data-late className={styles.jar}>
-        <Jar key={animal.id} name={goal.name} target={goal.target} raised={goal.raised + given} />
+        <Jar key={animal.id} name={goal.name} target={goal.target} raised={goal.raised + given} note="Practice money" />
+        <a className={styles.price} href={PRICES} target="_blank" rel="noreferrer">What a private clinic charges in Malaysia</a>
       </section>
       <Checkout open={paying} amount={picked} purpose={goal.name} onClose={() => setPaying(false)} onPaid={paid} />
     </main>

@@ -1,14 +1,18 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { amounts, exampleGoal, STEP } from "../lib/goals.ts";
+import { amounts, goalFor, STEP } from "../lib/goals.ts";
 
-const goals = Array.from({ length: 300 }, (_, i) => exampleGoal({ id: `animal-${i}` }));
+const goals = Array.from({ length: 300 }, (_, i) => goalFor({ id: `animal-${i}`, species: i % 2 ? "cat" : "dog" }));
 
-test("example goals always start partly funded and unfinished", () => {
+test("goals always start partly funded and unfinished", () => {
   for (const { raised, target } of goals) {
     assert.ok(raised >= STEP && raised < target);
     assert.equal(raised % STEP, 0);
   }
+});
+
+test("a listing asks for what it says it lacks", () => {
+  assert.equal(goalFor({ id: "a", species: "cat", need: "deworming" }).name, "Deworming");
 });
 
 test("every goal can be finished and never overpaid", () => {

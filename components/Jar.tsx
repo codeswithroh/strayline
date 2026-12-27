@@ -11,19 +11,23 @@ import styles from "./Jar.module.css";
 
 type Props = { name: string; target: number; raised: number; note?: string };
 
+const FULL = 12;
+const coinsFor = (raised: number, target: number) => Math.min(raised / STEP, Math.ceil((raised / target) * FULL));
+
 export function Jar({ name, target, raised, note = "Example goal, no real money" }: Props) {
   const jar = useRef<HTMLDivElement>(null);
   const shown = useRef(raised);
-  const coins = raised / STEP;
+  const coins = coinsFor(raised, target);
   const met = raised >= target;
 
   useGSAP(
     () => {
-      const before = shown.current / STEP;
+      const before = coinsFor(shown.current, target);
+      const added = raised > shown.current;
       shown.current = raised;
-      if (coins <= before || calm()) return;
+      if (!added || calm()) return;
       const fresh = gsap.utils.toArray<HTMLElement>("[data-coin]", jar.current).slice(before);
-      gsap.from(fresh, { y: -420, x: 60, rotate: 200, duration: 0.7, ease: "bounce.out", stagger: 0.12 });
+      if (fresh.length) gsap.from(fresh, { y: -420, x: 60, rotate: 200, duration: 0.7, ease: "bounce.out", stagger: 0.12 });
       gsap.fromTo(jar.current, { rotate: -1.5 }, { rotate: 0, duration: 0.8, ease: "elastic.out(1.4, 0.3)", delay: 0.25 });
       if (met) gsap.from("[data-met]", { scale: 0, rotate: -40, duration: 0.7, ease: "back.out(2.4)", delay: 0.5 + fresh.length * 0.12 });
     },

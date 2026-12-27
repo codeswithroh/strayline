@@ -5,7 +5,9 @@
   "license": "MIT",
   "type": "module",
   "scripts": {
+    "predev": "node --experimental-strip-types scripts/listings.ts unpack",
     "dev": "next dev",
+    "prebuild": "node --experimental-strip-types scripts/listings.ts unpack",
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",

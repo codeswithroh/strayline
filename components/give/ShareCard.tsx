@@ -42,7 +42,7 @@ export function ShareCard({ drawing, species, need, met, onAgain }: Props) {
     <div className={styles.thanks}>
       <h1 ref={heading} tabIndex={-1}>{met ? "You finished it." : "In the jar."}</h1>
       <div className={styles.card} data-loading={!made && !failed}>
-        {made && <img src={made.url} alt={`Your drawing on a card that says: My drawing found a ${species} waiting for ${need}.`} />}
+        {made && <img src={made.url} alt={`Your drawing on a card that says: My drawing found a ${species} who needed ${need}.`} />}
         {failed && <p role="alert">Your card didn’t draw. Keep drawing and try once more.</p>}
       </div>
       <div className={styles.acts}>

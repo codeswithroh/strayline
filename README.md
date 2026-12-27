@@ -18,7 +18,7 @@
 Strayline is a prototype for the PetFinder.my AI Fur Good hackathon. A small model in your browser looks at a crayon drawing, compares it with photos of animals and changes its answer with every line. You then put a few ringgit toward one small goal for the animal you matched, and keep a card with your drawing on it.
 
 > [!NOTE]
-> The photos are openly licensed stand-ins from Open Images, not animals waiting for help. The goals are examples and checkout is simulated.
+> The animals on the live site come from past PetFinder.my listings in the competition data, so they are not waiting today. Goals follow what each listing says the animal lacked. How full each jar starts is made up, and checkout is simulated.
 
 ## Contents
 
@@ -38,7 +38,7 @@ Strayline is a prototype for the PetFinder.my AI Fur Good hackathon. A small mod
 |---|---|
 | **Draw** | Crayons, three line widths, fill, eraser and undo. Works with a finger or a mouse. |
 | **Match** | The closest animals update while you draw. If it mistakes your cat for a dog, one tap corrects it. |
-| **Give** | One goal per animal, small enough to finish. The amounts offered never go over what is left. |
+| **Give** | One goal per animal: deworming, vaccination, neutering or spaying, whichever its listing says it lacked. The amounts offered never go over what is left. |
 | **Share** | A card with your drawing, never the animal's photo. |
 
 Drawings on the Draw page stay on your device. Only the [study page](https://strayline-pets.vercel.app/study) saves drawings, and it says so before you start.
@@ -71,7 +71,31 @@ Each drawing is ranked against 200 animals. The score is how often the right ani
 | **Strayline, told nothing** | **76.9%** |
 | Strayline, after the person corrects cat or dog | 83.0% |
 
-These drawings are made by code, which is easier than the real thing. The test that matters uses at least 30 drawings by people who don't know how matching works. Its pass mark was written down before any were collected, and **it has not been run yet**. `ml/gate.py` runs it.
+These drawings are made by code, which is easier than the real thing. On 1,767 photos from past PetFinder.my listings, a kind of photo it never trained on, the site's ranking scores 67.8%.
+
+### A simulated drawing test
+
+We had no group of people to draw for us, so six separate AI agents drew 48 held-out photos with the same crayons. Each played a different kind of drawer, such as a child or someone who says they can't draw, and none was told what the drawings were for. The pass mark, at least 35% and at least 10 points above the rule, was written down first.
+
+| Method | Right animal in the top 10 |
+|---|---|
+| Told the true species, plus main colour | 19.3% |
+| **Strayline, told nothing** | **48.6%** |
+| Strayline, after the person corrects cat or dog | 60.6% |
+
+The lead is 29 points, with a 90% interval of 18 to 41. It passed, but **no person drew any of these**. The agents drew neater lines than people do, and some copied positions from the photo. The drawings are in [`ml/simulated-drawings.json`](ml/simulated-drawings.json) and `ml/gate.py` scores them.
+
+### Who gets shown
+
+In the competition data, 28% of 14,993 listings had no adoption after 100 days. A model that reads only the listing predicts which, tested on rescuers it never saw: AUC 0.751. Of the fifth it rates most at risk, 57.5% did wait that long, against 7.5% of the fifth it rates safest.
+
+The site adds a small push for animals likely to wait. On code-made drawings of 1,767 listings:
+
+| Push | First match had waited past 100 days | Right animal in the top 10 |
+|---|---|---|
+| None | 23.6% | 68.2% |
+| **0.2, used on the site** | **38.7%** | **65.7%** |
+| 0.5 | 51.2% | 58.7% |
 
 ## Run it
 
@@ -81,6 +105,8 @@ npm run dev
 ```
 
 Open http://localhost:3000. Node 22.6 or later is needed. The study page also needs `STUDY_URL` and `STUDY_KEY`, a Supabase table address and its publishable key. Everything else works without them.
+
+The competition photos can't be passed on, so the repository holds them encrypted in `listings.pack`. Without `LISTINGS_KEY` the site uses 60 openly licensed photos from Open Images instead.
 
 ```bash
 npm test
@@ -107,21 +133,37 @@ python ml/export.py data/matcher.pt data/drawings-test.npz
 python ml/gallery.py data
 ```
 
-The same steps are in [`ml/strayline.ipynb`](ml/strayline.ipynb).
+With the PetFinder.my Adoption Prediction data in `petfinder` and a trained `matcher.pt` copied into `listings`:
+
+```bash
+python ml/listings.py petfinder listings
+python ml/features.py listings
+python ml/drawings.py listings
+python ml/waiting.py petfinder listings
+python ml/attention.py listings
+python ml/showcase.py petfinder listings public/listings
+```
+
+The Open Images steps are in [`ml/strayline.ipynb`](ml/strayline.ipynb).
 
 ## Running cost
 
-About US$0.46 per 1,000 visitors on Vercel at Singapore prices, or nothing on a static host with free bandwidth. The model runs on the visitor's device, so a drawing costs nothing to read. [How this was measured](docs/costs.md).
+About US$0.39 per 1,000 visitors on Vercel at Singapore prices, or nothing on a static host with free bandwidth. The model runs on the visitor's device, so a drawing costs nothing to read. [How this was measured](docs/costs.md).
 
 ## Limits
 
-- It has not been tested on drawings by people yet.
+- It has not been tested on drawings by people, only by code and by AI agents.
 - It gets the species wrong on about one in five code-made drawings, which is why the page lets you correct it.
-- It compares coat, colour and shape. It knows nothing about age, temperament or need.
+- Matching compares coat, colour and shape. It knows nothing about temperament.
+- The listings are from around 2019 and earlier. What made an animal wait then may not hold now.
+- Goal sizes are midpoints of one published range of private clinic prices, not quotes. Deworming assumes two tablets at the lower price.
 - Nobody has given real money through it, so we make no claim about funds raised.
 
 ## Credits
 
+- Past listings and photos from [PetFinder.my Adoption Prediction](https://www.kaggle.com/competitions/petfinder-adoption-prediction), used under the competition rules.
+- Clinic prices from [Oyen, 2026](https://www.oyen.my/post/vet-cost-malaysia-2026).
+- DeepLab v3 from MediaPipe, Apache 2.0, finds the animal in each listing photo.
 - [Open Images](https://storage.googleapis.com/openimages/web/index.html) photos, CC BY 2.0, each credited where it appears and in [`lib/study-photos.json`](lib/study-photos.json).
 - [Quick, Draw!](https://github.com/googlecreativelab/quickdraw-dataset) drawings by Google, CC BY 4.0.
 - EfficientNetV2-B0 weights from Keras Applications, Apache 2.0.

@@ -2,12 +2,15 @@ import cv2
 import numpy as np
 import pandas as pd
 import torch
+from PIL import Image
 
 PETS = "pets.csv"
 FEATURES = "features.npz"
 CHECKPOINT = "matcher.pt"
 HELD_OUT = 0.2
 SPLIT_SEED = 7
+CROP_SIDE = 256
+PADDING = 1.12
 
 
 def crops_dir(data):
@@ -16,6 +19,17 @@ def crops_dir(data):
 
 def drawings_file(data, held_out):
     return data / ("drawings-test.npz" if held_out else "drawings-train.npz")
+
+
+def padded_square(left, right, top, bottom):
+    half = max(right - left, bottom - top) * PADDING / 2
+    x, y = (left + right) / 2, (top + bottom) / 2
+    return tuple(int(v) for v in (x - half, y - half, x + half, y + half))
+
+
+def save_crop(photo, mask, box, path):
+    photo.crop(box).resize((CROP_SIDE, CROP_SIDE), Image.LANCZOS).save(f"{path}.jpg", quality=92)
+    mask.crop(box).resize((CROP_SIDE, CROP_SIDE), Image.BILINEAR).save(f"{path}.png")
 
 
 def read_crop(data, name):

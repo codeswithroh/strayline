@@ -2,6 +2,8 @@
 
 import { ArrowRightIcon } from "@phosphor-icons/react";
 import { type CSSProperties, useRef, useState } from "react";
+import { AnimalPhoto } from "@/components/AnimalPhoto";
+import { Credit } from "@/components/Credit";
 import { Meet } from "@/components/give/Meet";
 import { Sketchpad } from "@/components/Sketchpad";
 import { type Animal, sharedColours } from "@/lib/gallery";
@@ -21,7 +23,7 @@ function Fan({ reading, matches }: Sighting) {
     <div className={styles.fan}>
       {top.map(({ animal }, place) => (
         <figure key={animal.id} className={styles.card} style={{ "--place": place } as CSSProperties} aria-hidden={place > 0}>
-          <img src={animal.photo} alt={place === 0 ? `Closest ${animal.species} to your drawing` : ""} />
+          <AnimalPhoto animal={animal} alt={place === 0 ? `Closest ${animal.species} to your drawing` : ""} />
           {place === 0 && (
             <figcaption>
               {sharedColours(reading, animal).map((id) => (
@@ -30,7 +32,7 @@ function Fan({ reading, matches }: Sighting) {
                   {CRAYONS[id].name}
                 </span>
               ))}
-              <a href={animal.source} target="_blank" rel="noreferrer">{animal.credit}, CC BY 2.0</a>
+              <Credit animal={animal} />
             </figcaption>
           )}
         </figure>

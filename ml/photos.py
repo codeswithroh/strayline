@@ -8,7 +8,7 @@ from pathlib import Path
 import pandas as pd
 from PIL import Image
 
-from store import PETS, crops_dir
+from store import PETS, crops_dir, padded_square, save_crop
 
 STORAGE = "https://storage.googleapis.com/openimages"
 BOXES = f"{STORAGE}/v6/oidv6-train-annotations-bbox.csv"
@@ -19,8 +19,6 @@ MASKS = STORAGE + "/v5/train-masks/train-masks-{}.zip"
 SPECIES = {"/m/01yrx": "cat", "/m/0bt9lr": "dog"}
 LICENCE = "https://creativecommons.org/licenses/by/2.0/"
 SHARDS = "0123456789abcdef"
-SIDE = 256
-PADDING = 1.12
 ATTEMPTS = 3
 
 
@@ -60,18 +58,13 @@ def download(url):
 
 
 def square(pet, width, height):
-    left, right, top, bottom = pet.XMin * width, pet.XMax * width, pet.YMin * height, pet.YMax * height
-    half = max(right - left, bottom - top) * PADDING / 2
-    x, y = (left + right) / 2, (top + bottom) / 2
-    return tuple(int(v) for v in (x - half, y - half, x + half, y + half))
+    return padded_square(pet.XMin * width, pet.XMax * width, pet.YMin * height, pet.YMax * height)
 
 
 def crop(pet, mask_bytes, folder):
     photo = Image.open(io.BytesIO(download(PHOTO.format(pet.ImageID)))).convert("RGB")
     mask = Image.open(io.BytesIO(mask_bytes)).convert("L").resize(photo.size, Image.BILINEAR)
-    box = square(pet, *photo.size)
-    photo.crop(box).resize((SIDE, SIDE), Image.LANCZOS).save(folder / f"{pet.ImageID}.jpg", quality=92)
-    mask.crop(box).resize((SIDE, SIDE), Image.BILINEAR).save(folder / f"{pet.ImageID}.png")
+    save_crop(photo, mask, square(pet, *photo.size), folder / pet.ImageID)
 
 
 def fetch(shard, pets, folder):

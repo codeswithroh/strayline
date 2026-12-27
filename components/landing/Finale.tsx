@@ -36,8 +36,8 @@ export function Finale() {
       </div>
       <footer>
         <p>
-          A prototype for the PetFinder.my AI Fur Good hackathon. The photos are openly licensed stand-ins, not animals waiting for help, and checkout is
-          simulated. Pedigree’s Rescue Doodles matched children’s drawings to
+          A prototype for the PetFinder.my AI Fur Good hackathon. The animals come from past PetFinder.my listings, so they are not waiting today, and
+          checkout is simulated. Pedigree’s Rescue Doodles matched children’s drawings to
           adoptable dogs in 2022, and we owe it a wave.
         </p>
         <a href="https://github.com/codeswithroh/strayline">Source code</a>

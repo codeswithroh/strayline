@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
 import type { Animal } from "@/lib/gallery";
+import { AnimalPhoto } from "./AnimalPhoto";
+import { Credit } from "./Credit";
 import styles from "./PhotoCard.module.css";
 
 type Props = { animal?: Animal; className?: string; loading?: boolean; children?: ReactNode };
@@ -10,9 +12,9 @@ export function PhotoCard({ animal, className = "", loading, children }: Props) 
       {!animal && children && <div className={styles.empty}>{children}</div>}
       {animal && (
         <>
-          <img key={animal.id} src={animal.photo} alt={`Photo of a ${animal.species}`} draggable={false} />
+          <AnimalPhoto key={animal.id} animal={animal} />
           <figcaption>
-            <a href={animal.source} target="_blank" rel="noreferrer">{animal.credit}, CC BY 2.0</a>
+            <Credit animal={animal} />
           </figcaption>
         </>
       )}

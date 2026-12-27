@@ -42,7 +42,7 @@ def main(data, entries, ours):
     resampled = np.random.default_rng(0).choice(lead, (RESAMPLES, len(lead))).mean(1)
     low, high = np.quantile(resampled, [0.05, 0.95])
     passed = len(entries) >= LEAST_DRAWINGS and found[MATCHER].mean() >= LEAST_HITS and lead.mean() >= LEAST_LEAD and low > 0
-    print(f"{len(entries)} drawings by {len({entry['drawer'] for entry in entries})} people")
+    print(f"{len(entries)} drawings by {len({entry['drawer'] for entry in entries})} drawers")
     print(f"Lead over the baseline {lead.mean():.1%}, 90% interval {low:.1%} to {high:.1%}")
     print("PASS" if passed else "FAIL" if len(entries) >= LEAST_DRAWINGS else "NOT ENOUGH DRAWINGS YET")
 

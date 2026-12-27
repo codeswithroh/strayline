@@ -95,6 +95,10 @@
   border-radius: 50%;
 }
 
+.wait {
+  font-weight: 650;
+}
+
 .amounts {
   display: flex;
   flex-wrap: wrap;
@@ -173,6 +177,14 @@
 
 .jar {
   --jar: min(56vw, 260px);
+  text-align: center;
+}
+
+.price {
+  display: inline-block;
+  margin-top: 14px;
+  font-size: 14px;
+  color: inherit;
 }
 
 .thanks {

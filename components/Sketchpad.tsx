@@ -115,20 +115,24 @@ export function Sketchpad({ onChange, onStroke, compact }: Props) {
     render();
   };
 
-  const move = (event: PointerEvent<HTMLCanvasElement>) => {
-    if (!last.current || !event.isPrimary) return;
-    const samples = event.nativeEvent.getCoalescedEvents?.() ?? [];
-    for (const sample of samples.length ? samples : [event.nativeEvent]) {
+  const follow = (samples: { clientX: number; clientY: number }[]) => {
+    for (const sample of samples) {
       const point = locate(sample);
-      mark(last.current, point);
+      mark(last.current ?? point, point);
       last.current = point;
     }
+  };
+
+  const move = (event: PointerEvent<HTMLCanvasElement>) => {
+    if (!last.current || !event.isPrimary) return;
+    follow([...(event.nativeEvent.getCoalescedEvents?.() ?? []), event]);
     onStroke?.(grid.current);
     render();
   };
 
-  const stop = () => {
-    if (!last.current) return;
+  const stop = (event: PointerEvent<HTMLCanvasElement>) => {
+    if (!last.current || !event.isPrimary) return;
+    if (event.type === "pointerup") follow([event]);
     last.current = null;
     settle();
   };

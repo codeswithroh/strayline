@@ -53,7 +53,7 @@ export async function shareCard({ drawing, species, need, font }: Card): Promise
 
   context.fillStyle = "#2a0c04";
   context.font = `78px ${font}`;
-  wrap(context, `My drawing found a ${species} waiting for ${need}.`, WIDTH - 150).forEach((text, i) => context.fillText(text, 75, 1060 + i * 86));
+  wrap(context, `My drawing found a ${species} who needed ${need}.`, WIDTH - 150).forEach((text, i) => context.fillText(text, 75, 1060 + i * 86));
 
   drawMark(context, 70, 1230, 0.9);
   context.font = `44px ${font}`;
