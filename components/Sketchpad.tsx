@@ -14,9 +14,10 @@ const NIBS = [
 const ERASER_RADIUS = 22;
 const UNDO_STEPS = 40;
 const ICON = 22;
+const FUR_CRAYONS = CRAYONS.filter((crayon) => crayon.fur);
 
 type Mode = "draw" | "fill" | "erase";
-type Props = { onChange?: (grid: Grid, blank: boolean) => void; onStroke?: (grid: Grid) => void };
+type Props = { onChange?: (grid: Grid, blank: boolean) => void; onStroke?: (grid: Grid) => void; compact?: boolean };
 type ToolProps = { label: string; pressed?: boolean; disabled?: boolean; onClick: () => void; children: ReactNode };
 
 function Tool({ label, pressed, disabled, onClick, children }: ToolProps) {
@@ -37,7 +38,7 @@ function CrayonShape({ hex }: { hex: string }) {
   );
 }
 
-export function Sketchpad({ onChange, onStroke }: Props) {
+export function Sketchpad({ onChange, onStroke, compact }: Props) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const grid = useRef<Grid>(blankGrid());
   const image = useRef<ImageData | null>(null);
@@ -153,7 +154,7 @@ export function Sketchpad({ onChange, onStroke }: Props) {
         />
       </div>
       <div className={styles.crayons} role="group" aria-label="Crayons">
-        {CRAYONS.map(({ id, name, hex }) => (
+        {(compact ? FUR_CRAYONS : CRAYONS).map(({ id, name, hex }) => (
           <button key={id} type="button" className={styles.crayon} aria-label={name} title={name} aria-pressed={mode !== "erase" && color === id} onClick={() => pickColor(id)}>
             <CrayonShape hex={hex} />
           </button>

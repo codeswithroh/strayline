@@ -6,6 +6,8 @@ import type { Grid } from "./grid";
 import { type Model, read, readModel, type Reading, shrink } from "./model";
 
 type Ready = { model: Model; animals: Animal[] };
+export const GALLERY_URL = "/dev/gallery.json";
+
 export type Sighting = { reading: Reading; matches: Match[] };
 
 const need = async (url: string) => {
@@ -14,7 +16,9 @@ const need = async (url: string) => {
   return response;
 };
 
-async function load(galleryUrl: string): Promise<Ready> {
+const loads = new Map<string, Promise<Ready>>();
+
+async function fetchAll(galleryUrl: string): Promise<Ready> {
   const [spec, weights, animals] = await Promise.all([
     need("/model/sketch.json").then((r) => r.json()),
     need("/model/sketch.bin").then((r) => r.arrayBuffer()),
@@ -23,7 +27,16 @@ async function load(galleryUrl: string): Promise<Ready> {
   return { model: readModel(spec, weights), animals };
 }
 
-export function useMatcher(galleryUrl: string) {
+function load(galleryUrl: string) {
+  const known = loads.get(galleryUrl);
+  if (known) return known;
+  const loading = fetchAll(galleryUrl);
+  loads.set(galleryUrl, loading);
+  loading.catch(() => loads.delete(galleryUrl));
+  return loading;
+}
+
+export function useMatcher(galleryUrl = GALLERY_URL) {
   const ready = useRef<Ready | null>(null);
   const latest = useRef<Grid | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);

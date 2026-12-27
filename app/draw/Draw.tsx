@@ -8,7 +8,6 @@ import { CRAYONS } from "@/lib/palette";
 import { type Sighting, useMatcher } from "@/lib/useMatcher";
 import styles from "./draw.module.css";
 
-const GALLERY_URL = "/dev/gallery.json";
 const FAN = 5;
 
 const guess = (dog: number) => (dog > 0.8 ? "That’s a dog" : dog < 0.2 ? "That’s a cat" : dog > 0.5 ? "A dog, maybe" : "A cat, maybe");
@@ -38,7 +37,7 @@ function Fan({ reading, matches }: Sighting) {
 }
 
 export function Draw() {
-  const { status, sighting, see } = useMatcher(GALLERY_URL);
+  const { status, sighting, see } = useMatcher();
   const onChange = useCallback((grid: Grid) => see(grid), [see]);
   return (
     <main className={styles.room}>
