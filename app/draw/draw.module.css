@@ -14,8 +14,73 @@
   align-content: start;
 }
 
+.room[hidden] {
+  display: none;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.kinds {
+  display: flex;
+  margin-left: auto;
+  border: 2px solid var(--chalk);
+  border-radius: 13px;
+  overflow: hidden;
+  transition: opacity 0.3s;
+}
+
+.kinds[data-shown="false"] {
+  visibility: hidden;
+  opacity: 0;
+}
+
+.kinds button {
+  min-width: 46px;
+  min-height: 44px;
+  padding: 0 10px;
+  border: 0;
+  background: none;
+  font-weight: 650;
+  text-transform: capitalize;
+}
+
+.kinds button[aria-pressed="true"] {
+  background: var(--chalk);
+  color: var(--ink);
+}
+
+.meet {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  min-height: 50px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 15px;
+  background: var(--marker);
+  color: #2a0c04;
+  font-weight: 700;
+  transition: transform 0.25s cubic-bezier(0.2, 0.9, 0.3, 1.4), opacity 0.3s;
+}
+
+.meet:disabled {
+  opacity: 0;
+  transform: translateX(16px);
+  pointer-events: none;
+}
+
+.meet:hover {
+  transform: rotate(-1.5deg) scale(1.03);
+}
+
 .wall h1 {
-  font-size: clamp(32px, 6vw, 84px);
+  font-size: clamp(24px, 4.6vw, 72px);
 }
 
 .fan,
@@ -114,6 +179,16 @@
 }
 
 @media (min-width: 860px) {
+  .head {
+    flex-direction: column;
+    align-items: flex-start;
+    order: 2;
+  }
+
+  .kinds {
+    margin: 0;
+  }
+
   .room {
     grid-template-columns: 1fr minmax(0, min(560px, calc(100dvh - 170px)));
     gap: 56px;

@@ -5,7 +5,8 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useCallback, useRef } from "react";
 import { PhotoCard } from "@/components/PhotoCard";
-import { paint, SIZE } from "@/lib/grid";
+import { drawGrid } from "@/lib/canvas";
+import { SIZE } from "@/lib/grid";
 import { replay, TUXEDO } from "@/lib/replay";
 import { useMatcher } from "@/lib/useMatcher";
 import { Crayon } from "./Crayon";
@@ -22,12 +23,8 @@ export function Replay() {
 
   const show = useCallback(
     (progress: number) => {
-      const context = canvas.current?.getContext("2d");
-      if (!context) return;
       const { grid, tip } = replay(TUXEDO, progress / DRAWN_BY);
-      const image = context.createImageData(SIZE, SIZE);
-      paint(grid, image);
-      context.putImageData(image, 0, 0);
+      drawGrid(canvas.current, grid);
       see(grid);
       const held = tip && progress < DRAWN_BY;
       gsap.set(crayon.current, { left: `${((tip?.x ?? 0) / SIZE) * 100}%`, top: `${((tip?.y ?? 0) / SIZE) * 100}%`, opacity: held ? 1 : 0 });

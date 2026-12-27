@@ -1,9 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-
-export const FACE_LINE =
-  "M4 88 H36 C46 88 46 84 40 80 C27 70 29 56 28 44 L27 12 L49 26 C57 24 67 24 75 26 C84 12 104 12 108 30 C111 46 105 60 97 58 C89 56 88 44 86 36 C95 54 95 72 84 81 C78 85 78 88 86 88 H124";
+import { FACE_LINE, FACE_NOSE } from "@/lib/face";
 
 const EYES = [49, 74];
 const REACH = 2.6;
@@ -34,7 +32,7 @@ export function Face({ className, watching, label }: Props) {
           <circle key={x} cx={x} cy="52" r="4.7" />
         ))}
       </g>
-      <path data-face-nose d="M57.5 65h8l-4 4z" fill="#ff5b3a" stroke="#ff5b3a" strokeWidth="3" strokeLinejoin="round" />
+      <path data-face-nose d={FACE_NOSE} fill="#ff5b3a" stroke="#ff5b3a" strokeWidth="3" strokeLinejoin="round" />
     </svg>
   );
 }

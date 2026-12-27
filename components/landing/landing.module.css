@@ -384,91 +384,6 @@
   text-underline-offset: 5px;
 }
 
-.jarWrap {
-  position: relative;
-  display: grid;
-  place-items: center;
-}
-
-.jar {
-  position: relative;
-  width: min(62vw, 340px);
-  transform-origin: 50% 100%;
-}
-
-.lid {
-  width: 76%;
-  height: 26px;
-  margin: 0 auto -4px;
-  border-radius: 10px;
-  background: var(--ink);
-}
-
-.glass {
-  position: relative;
-  aspect-ratio: 5 / 6;
-  border: 7px solid var(--ink);
-  border-radius: 40px 40px 52px 52px;
-  background: rgb(255 253 246 / 0.42);
-}
-
-.glass i {
-  position: absolute;
-  bottom: calc(3% + var(--row) * 14.5%);
-  left: calc(5% + var(--column) * 30.5%);
-  display: grid;
-  place-items: center;
-  width: 29%;
-  aspect-ratio: 1;
-  border: 4px solid var(--ink);
-  border-radius: 50%;
-  background: #ffc65c;
-  color: var(--ink);
-}
-
-.glass i svg {
-  width: 70%;
-}
-
-.label {
-  position: absolute;
-  inset: auto -7% -15%;
-  display: grid;
-  padding: 12px 18px;
-  border: 5px solid var(--ink);
-  border-radius: 14px;
-  background: var(--chalk);
-  color: var(--ink);
-  transform: rotate(-2deg);
-}
-
-.label strong {
-  font-family: var(--display);
-  font-size: 28px;
-  font-weight: 400;
-}
-
-.label span {
-  font-size: 19px;
-  font-weight: 700;
-}
-
-.label small {
-  font-size: 13px;
-}
-
-.stamp {
-  position: absolute;
-  top: -6%;
-  right: -14%;
-  display: grid;
-  place-items: center;
-  width: 104px;
-  height: 104px;
-  border-radius: 50%;
-  background: var(--ink);
-  color: #ffc65c;
-}
 
 .dock {
   position: fixed;
@@ -617,8 +532,8 @@
     height: 27svh;
   }
 
-  .goal .jar {
-    width: min(50vw, 26svh);
+  .jarWrap {
+    --jar: min(50vw, 26svh);
   }
 
   .goalStage {
@@ -626,17 +541,6 @@
     gap: 34px;
   }
 
-  .jarWrap {
-    padding-bottom: 74px;
-  }
-
-  .label {
-    bottom: -34%;
-  }
-
-  .label strong {
-    font-size: 21px;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {

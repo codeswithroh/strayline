@@ -37,6 +37,7 @@ function load(galleryUrl: string) {
 }
 
 export function useMatcher(galleryUrl = GALLERY_URL) {
+  const [species, setSpecies] = useState<Animal["species"]>();
   const ready = useRef<Ready | null>(null);
   const latest = useRef<Grid | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -49,8 +50,8 @@ export function useMatcher(galleryUrl = GALLERY_URL) {
     const small = shrink(latest.current);
     if (!small) return setSighting(null);
     const reading = read(ready.current.model, small);
-    setSighting({ reading, matches: rank(reading, ready.current.animals) });
-  }, []);
+    setSighting({ reading, matches: rank(reading, ready.current.animals, species) });
+  }, [species]);
 
   const see = useCallback(
     (grid: Grid) => {
@@ -60,6 +61,8 @@ export function useMatcher(galleryUrl = GALLERY_URL) {
     [look],
   );
 
+  useEffect(look, [look, status]);
+
   useEffect(() => {
     let open = true;
     load(galleryUrl).then(
@@ -67,7 +70,6 @@ export function useMatcher(galleryUrl = GALLERY_URL) {
         if (!open) return;
         ready.current = loaded;
         setStatus("ready");
-        look();
       },
       () => open && setStatus("failed"),
     );
@@ -75,7 +77,7 @@ export function useMatcher(galleryUrl = GALLERY_URL) {
       open = false;
       clearTimeout(timer.current);
     };
-  }, [galleryUrl, look]);
+  }, [galleryUrl]);
 
-  return { status, sighting, see };
+  return { status, sighting, see, species, setSpecies };
 }
