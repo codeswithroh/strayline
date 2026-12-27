@@ -124,7 +124,15 @@ python ml/train.py data
 python ml/evaluate.py data
 ```
 
-`photos.py` reads about 3.7 GB of Open Images tables to pick 6,903 photos. Training takes about 7 minutes on four processor cores, with no graphics card. A second run from scratch scored 77.1% against the 76.9% above.
+`photos.py` reads about 3.7 GB of Open Images tables to pick 6,903 photos. Training takes about 7 minutes on four processor cores, with no graphics card. Every run gives a slightly different model, and the live site's did best on the agents' drawings:
+
+| Run | Code-made drawings | Past PetFinder.my listings | Agents' drawings |
+|---|---|---|---|
+| Live site | 76.9% | 67.8% | 48.6% |
+| Second run | 77.1% | not run | 41.1% |
+| [Kaggle notebook](https://www.kaggle.com/code/codeswithroh/strayline-finding-a-pet-from-a-bad-drawing) | 75.7% | 68.6% | 39.1% |
+
+All three pass the mark set before the agents drew. Expect about 40% on the agents' drawings from a new model. The whole notebook takes 45 minutes on Kaggle.
 
 To put a new model on the site:
 
