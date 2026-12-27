@@ -16,7 +16,7 @@ const UNDO_STEPS = 40;
 const ICON = 22;
 
 type Mode = "draw" | "fill" | "erase";
-type Props = { onChange?: (grid: Grid, blank: boolean) => void };
+type Props = { onChange?: (grid: Grid, blank: boolean) => void; onStroke?: (grid: Grid) => void };
 type ToolProps = { label: string; pressed?: boolean; disabled?: boolean; onClick: () => void; children: ReactNode };
 
 function Tool({ label, pressed, disabled, onClick, children }: ToolProps) {
@@ -37,7 +37,7 @@ function CrayonShape({ hex }: { hex: string }) {
   );
 }
 
-export function Sketchpad({ onChange }: Props) {
+export function Sketchpad({ onChange, onStroke }: Props) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const grid = useRef<Grid>(blankGrid());
   const image = useRef<ImageData | null>(null);
@@ -122,6 +122,7 @@ export function Sketchpad({ onChange }: Props) {
       mark(last.current, point);
       last.current = point;
     }
+    onStroke?.(grid.current);
     render();
   };
 
