@@ -5,7 +5,7 @@ from pathlib import Path
 import numpy as np
 import torch
 
-from train import DETAIL_CHANNEL, Sketch, one_hot
+from models import DETAIL_CHANNEL, Sketch, one_hot
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -36,7 +36,7 @@ def main(checkpoint, drawings):
     out = ROOT / "public" / "model"
     (out / "sketch.bin").write_bytes(blob.tobytes())
     (out / "sketch.json").write_text(json.dumps(dict(convs=[c[0] for c in convs], embed=[e[0] for e in embed], species=species[0])))
-    samples = torch.tensor(np.load(drawings)["d"][:6, 0]).clamp(max=DETAIL_CHANNEL)
+    samples = torch.tensor(np.load(drawings)["drawings"][:6, 0]).clamp(max=DETAIL_CHANNEL)
     with torch.no_grad():
         embedding, kind = model(one_hot(samples))
     fixture = [dict(small=s.flatten().tolist(), embedding=e.tolist(), dog=k.softmax(0)[1].item())

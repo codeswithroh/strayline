@@ -12,8 +12,9 @@ export type Animal = {
 
 export type Match = { animal: Animal; score: number };
 
-const SPECIES_WEIGHT = 2;
-const MIX_WEIGHT = 0.3;
+const TOLD_WEIGHT = 2;
+const GUESSED_WEIGHT = 0.1;
+const MIX_WEIGHT = 0.1;
 
 const dot = (a: ArrayLike<number>, b: ArrayLike<number>) => {
   let sum = 0;
@@ -29,12 +30,13 @@ const overlap = (a: ArrayLike<number>, b: ArrayLike<number>) => {
 
 export function rank(reading: Reading, animals: Animal[], species?: Animal["species"]): Match[] {
   const dog = species ? Number(species === "dog") : reading.dog;
+  const weight = species ? TOLD_WEIGHT : GUESSED_WEIGHT;
   return animals
     .map((animal) => ({
       animal,
       score:
         dot(reading.embedding, animal.embedding) +
-        SPECIES_WEIGHT * (animal.species === "dog" ? dog : 1 - dog) +
+        weight * (animal.species === "dog" ? dog : 1 - dog) +
         MIX_WEIGHT * overlap(reading.furMix, animal.mix),
     }))
     .sort((a, b) => b.score - a.score);

@@ -1,50 +1,60 @@
+import math
+import sys
+import time
+from pathlib import Path
+
 import torch
-import torch.nn as nn
 import torch.nn.functional as F
 
-from palette import CHANNELS, DETAIL_CHANNEL, FUR
+from matcher import Matcher, Scaling
+from models import Photo, Sketch, one_hot
+from store import CHECKPOINT, Examples
 
-EMBEDDING = 96
-PHOTO_CHANNELS = 192
-
-
-def one_hot(grids):
-    return F.one_hot(grids.long().clamp(max=DETAIL_CHANNEL), CHANNELS).permute(0, 3, 1, 2).float()
-
-
-def conv(inputs, outputs, stride=1, groups=1, kernel=3):
-    return [nn.Conv2d(inputs, outputs, kernel, stride, kernel // 2, groups=groups, bias=False), nn.BatchNorm2d(outputs), nn.ReLU()]
+STEPS = 3600
+BATCH = 256
+PEAK_RATE = 2e-3
+SPECIES_LOSS = 0.3
+SMOOTHING = 0.05
+FIRST_TEMPERATURE = 2.5
 
 
-def separable(inputs, outputs, stride):
-    return [*conv(inputs, inputs, stride, inputs), *conv(inputs, outputs, kernel=1)]
+def rate(step, steps):
+    return PEAK_RATE * max(0.02, 0.5 * (1 + math.cos(math.pi * step / steps)))
 
 
-class Sketch(nn.Module):
-    def __init__(self):
-        super().__init__()
-        self.features = nn.Sequential(*conv(CHANNELS, 24, 2), *separable(24, 48, 2), *separable(48, 96, 2),
-                                      *separable(96, 128, 1), *separable(128, 192, 2))
-        summary = 192 * 5 + CHANNELS
-        self.embed = nn.Sequential(nn.Linear(summary, 256), nn.ReLU(), nn.Dropout(0.1), nn.Linear(256, EMBEDDING))
-        self.species = nn.Linear(summary, 2)
-
-    def forward(self, x):
-        shares = x.mean((2, 3))
-        fur = shares[:, :len(FUR)]
-        shares = torch.cat([fur / (fur.sum(1, keepdim=True) + 1e-4), shares[:, len(FUR):]], 1)
-        maps = self.features(x)
-        summary = torch.cat([F.adaptive_avg_pool2d(maps, 2).flatten(1), maps.amax((2, 3)), shares], 1)
-        return F.normalize(self.embed(summary), dim=1), self.species(summary)
+def loss_of(sketch, photo, temperature, drawings, features, mix, dog):
+    seen, species = sketch(one_hot(drawings))
+    agreement = seen @ photo(features, mix).T * temperature.exp()
+    own = torch.arange(len(drawings))
+    both_ways = [F.cross_entropy(table, own, label_smoothing=SMOOTHING) for table in (agreement, agreement.T)]
+    return sum(both_ways) / 2 + SPECIES_LOSS * F.cross_entropy(species, dog)
 
 
-class Photo(nn.Module):
-    def __init__(self):
-        super().__init__()
-        self.places = nn.Sequential(nn.Dropout2d(0.2), nn.Conv2d(PHOTO_CHANNELS, 48, 1), nn.ReLU())
-        self.embed = nn.Sequential(nn.Linear(48 * 16 + PHOTO_CHANNELS + len(FUR), 384), nn.ReLU(), nn.Dropout(0.3),
-                                   nn.Linear(384, EMBEDDING))
+def main(data, steps=STEPS):
+    torch.manual_seed(0)
+    examples = Examples(data, held_out=False)
+    scaling = Scaling.fit(examples.features)
+    features = scaling(examples.features)
+    sketch, photo = Sketch(), Photo()
+    temperature = torch.nn.Parameter(torch.tensor(FIRST_TEMPERATURE))
+    learned = [*sketch.parameters(), *photo.parameters(), temperature]
+    optimiser = torch.optim.AdamW(learned, PEAK_RATE, weight_decay=0.05)
+    started = time.time()
+    for step in range(steps):
+        optimiser.param_groups[0]["lr"] = rate(step, steps)
+        pick = torch.randperm(len(features))[:BATCH]
+        drawings = examples.drawings[pick, torch.randint(0, examples.drawings.shape[1], (len(pick),))]
+        if step % 2:
+            drawings = drawings.flip(2)
+        loss = loss_of(sketch, photo, temperature, drawings, features[pick], examples.mix[pick], examples.dog[pick])
+        optimiser.zero_grad()
+        loss.backward()
+        torch.nn.utils.clip_grad_norm_(learned, 1.0)
+        optimiser.step()
+        if (step + 1) % 400 == 0:
+            print(step + 1, round(loss.item(), 3), round(time.time() - started), flush=True)
+    Matcher(sketch, photo, scaling).save(data / CHECKPOINT)
 
-    def forward(self, features, mix):
-        whole = F.dropout(features.mean((2, 3)), 0.3, self.training)
-        return F.normalize(self.embed(torch.cat([self.places(features).flatten(1), whole, mix.sqrt() * 3], 1)), dim=1)
+
+if __name__ == "__main__":
+    main(Path(sys.argv[1]), *map(int, sys.argv[2:]))
